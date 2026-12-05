@@ -131,9 +131,14 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 
 		}
 		for (int i = 0; i < count; i++) {
+			if(gameMode == GameMode.ARCADE){
 			asteroids.add(new Asteroid(prefSize, 60, 60, Math.random() * 2 * Math.PI,
-					1, new Color(60, 60, 35)));
-
+					1, new Color(122, 137, 148),true));
+		}
+			else {
+				asteroids.add(new Asteroid(prefSize, 60, 60, Math.random() * 2 * Math.PI,
+						1, new Color(122, 137, 148),false));
+			}
 		}
 		ores = new ArrayList<>();
 	}
@@ -255,11 +260,11 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		add(arcadeStartButton);
 
 		arcadeHighscoreLabel = new JLabel("", SwingConstants.CENTER);
-		arcadeHighscoreLabel.setForeground(new Color(247, 212, 91));
+		arcadeHighscoreLabel.setForeground(new Color(202, 169, 39));
 		arcadeHighscoreLabel.setFont(new Font("Arial", Font.BOLD, 27));
 		add(arcadeHighscoreLabel);
 
-		arcadePointsLabel = new JLabel("Arcade: Überleben +100/s  |  Erz +500  |  Asteroid +300", SwingConstants.CENTER);
+		arcadePointsLabel = new JLabel("Arcade-Punkte: Überleben +100/s  |  Erz +500  |  Asteroid +300", SwingConstants.CENTER);
 		arcadePointsLabel.setForeground(new Color(202, 231, 237));
 		arcadePointsLabel.setFont(new Font("Arial", Font.BOLD, 17));
 		add(arcadePointsLabel);
@@ -701,7 +706,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 					centerY + Math.sin(direction) * separation - height / 2.0);
 			spawnedFragments.add(new Asteroid(position, width, height, direction,
 					Math.max(1.2, Math.abs(asteroid.getMovingDistance()) * 1.18),
-					Color.BLACK, asteroid.getSplitGeneration() + 1));
+					new Color(122, 137, 148), asteroid.getSplitGeneration() + 1));
 		}
 	}
 
@@ -822,7 +827,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 				for (int i = 0; i < asteroidCount; i++) {
 					Asteroid asteroid = new Asteroid(prefSize, ARCADE_ASTEROID_SIZE,
 							ARCADE_ASTEROID_SIZE, Math.random() * 2 * Math.PI,
-							1, new Color(122, 137, 148));
+							1, new Color(122, 137, 148), true);
 					asteroid.setMaxHealth(3);
 					asteroids.add(asteroid);
 				}
@@ -836,7 +841,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		if (asteroids.size() < startingAsteroidcount
 				&& now - lastAsteroidSpawnMillis >= intervalMillis) {
 			asteroids.add(new Asteroid(prefSize, 40, 40, Math.random() * 2 * Math.PI,
-					1, new Color(35, 35, 35)));
+					1, new Color(122, 137, 148), false));
 			lastAsteroidSpawnMillis = now;
 		}
 	}
@@ -894,8 +899,8 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		long remainingNanos = roundDurationMillis * NANOS_PER_MILLI - getElapsedGameNanos();
 		if (remainingNanos <= 0L) {
 			remainingTimeMillis = 0L;
-			finishGame(true, "Runde geschafft",
-					"Zeitlimit erreicht – Sie haben die Runde überlebt!\nDer Fortschritt wurde gespeichert.");
+			finishGame(true, "Kein Sauerstoff mehr",
+					"Dir ist wohl die Luft ausgegangen!");
 		} else {
 			// Für die Anzeige aufrunden, damit nicht vorzeitig 0 erscheint.
 			remainingTimeMillis = (remainingNanos + NANOS_PER_MILLI - 1L) / NANOS_PER_MILLI;
@@ -1074,14 +1079,14 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		int barHeight = 18;
 
 		g2d.setColor(new Color(0, 0, 0, 125));
-		g2d.fillRoundRect(boxX - 10, boxY - 8, 275, 145, 18, 18);
+		g2d.fillRoundRect(boxX - 10, boxY - 2, 275, 125, 18, 18);
 
 		g2d.setColor(Color.WHITE);
 		g2d.setFont(new Font("Arial", Font.BOLD, 16));
-		g2d.drawString("Zeitlimit", boxX, boxY - 2);
+		g2d.drawString("Zeitlimit", boxX, boxY +4);
 
 		g2d.setColor(new Color(50, 70, 85));
-		g2d.fillRoundRect(boxX, boxY + 6, barWidth, barHeight, 12, 12);
+		g2d.fillRoundRect(boxX, boxY + 12, barWidth, barHeight, 12, 12);
 
 		//Zeichnet den verbleibenden Zeitanteil als farbigen Balken
 		double ratio;
@@ -1093,14 +1098,14 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		ratio = Math.max(0, Math.min(1, ratio));
 		int currentWidth = (int) Math.round(barWidth * ratio);
 		g2d.setColor(new Color(246, 214, 74));
-		g2d.fillRoundRect(boxX, boxY + 6, currentWidth, barHeight, 12, 12);
+		g2d.fillRoundRect(boxX, boxY + 12, currentWidth, barHeight, 12, 12);
 		g2d.setColor(new Color(18, 20, 23));
-		g2d.drawRoundRect(boxX, boxY + 6, barWidth, barHeight, 12, 12);
+		g2d.drawRoundRect(boxX, boxY + 12, barWidth, barHeight, 12, 12);
 
 		g2d.setColor(Color.WHITE);
-		g2d.drawString("Zeit: " + UpgradeWerte.formatSeconds(remainingTimeMillis / 1000.0) + " s", boxX, 60);
+		g2d.drawString("Zeit: " + UpgradeWerte.formatSeconds(remainingTimeMillis / 1000.0) + " s", boxX, 66);
 		//Anzeigen des vorhandenen Erzes
-		g2d.drawString("Erz: " + saveData.money, boxX, 84);
+		g2d.drawString("Erz: " + saveData.money, boxX, 90);
 		drawHearts(g2d, boxX, 102);
 	}
 
@@ -1255,10 +1260,10 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 			int buttonHeight = 68;
 			int gap = 22;
 			int groupX = (getWidth() - 2 * buttonWidth - gap) / 2;
-			int buttonY = (int) (getHeight() * 0.69);
+			int buttonY = (int) (getHeight() * 0.74);
 			startGameButton.setBounds(groupX, buttonY, buttonWidth, buttonHeight);
 			arcadeStartButton.setBounds(groupX + buttonWidth + gap, buttonY, buttonWidth, buttonHeight);
-			arcadeHighscoreLabel.setBounds(0, buttonY - 104, getWidth(), 44);
+			arcadeHighscoreLabel.setBounds(0, buttonY - 92, getWidth(), 44);
 			arcadePointsLabel.setBounds(0, buttonY - 48, getWidth(), 35);
 			skillTreeButton.setBounds((getWidth() - 195) / 2, buttonY + buttonHeight + 46,
 					195, 53);

@@ -1,9 +1,9 @@
 #Raumschiff-Spielstand 1
-#Mon Nov 09 22:22:32 CET 2026
+#Sat Dec 05 20:50:28 CET 2026
 cooldownLevel=0
 damageLevel=0
 healthLevel=0
-money=2
+money=13
 spawnLevel=0
 spawnRateLevel=0
 startAsteroidsLevel=0

@@ -12,7 +12,7 @@ public class Player extends GameObject {
 	private double acceleration = -0.25;
 	private double maxSpeed = -5;
 	private double magnetReach = 100;
-	private  double magnetStrength = 5;
+	private  double magnetStrength = 7.5;
 	private int maxHealth = 1;
 	private int currentHealth = 1;
 
