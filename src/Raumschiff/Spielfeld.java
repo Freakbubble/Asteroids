@@ -318,7 +318,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 
 
 		// Ein Timerereignis ist kein Garant für exakt 20 ms verstrichene Spielzeit;
-		// deshalb berechnet die Rundenuhr ihre Zeit mit System.nanoTime().
+		// deshalb berechnet die Rundenuhr die Zeit mit System.nanoTime().
 		t = new Timer(20, e -> doOnTick());
 		skillTree = new SkillTree(this, saveManager, () -> saveData, () -> selectedSlot,
 				() -> {
@@ -517,8 +517,8 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 				ImageIcon icon = new ImageIcon(controlsFile.getPath());
 				if (icon.getIconWidth() > 0 && icon.getIconHeight() > 0) {
 					// Verkleinert große Anleitungsbilder für kleinere Displays.
-					int maxWidth = Math.min(760, Math.max(400, getWidth() - 90));
-					int maxHeight = Math.min(520, Math.max(300, getHeight() - 130));
+					int maxWidth = Math.clamp(getWidth() - 90, 400, 760);
+					int maxHeight = Math.clamp(getHeight() - 130, 300, 520);
 					double factor = Math.min(1.0, Math.min(
 							(double) maxWidth / icon.getIconWidth(),
 							(double) maxHeight / icon.getIconHeight()));
@@ -1095,7 +1095,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		} else {
 			ratio = (double) remainingTimeMillis / roundDurationMillis;
 		}
-		ratio = Math.max(0, Math.min(1, ratio));
+		ratio = Math.clamp(ratio, 0, 1);
 		int currentWidth = (int) Math.round(barWidth * ratio);
 		g2d.setColor(new Color(246, 214, 74));
 		g2d.fillRoundRect(boxX, boxY + 12, currentWidth, barHeight, 12, 12);
@@ -1113,7 +1113,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 	private void drawHearts(Graphics2D g2d, int x, int y) {
 		int maxHealth = Math.max(0, player.getMaxHealth());
 
-		int currentHealth = Math.max(0, Math.min(maxHealth, player.getCurrentHealth()));
+		int currentHealth = Math.clamp(player.getCurrentHealth(), 0, maxHealth);
 
 		if (heartImage == null) {
 			// Ersatzanzeige, falls eine PNG-Datei nicht mitgeliefert wurde.
@@ -1246,7 +1246,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		arcadePointsLabel.setVisible(menu);
 		skillTreeButton.setVisible(menu && selectedSlot != 0);
 		optionsButton.setVisible(playing);
-		controlsButton.setVisible(menu || playing);
+		controlsButton.setVisible(menu);
 		slotSelectionTitle.setVisible(choosing);
 		slotSelectionHelp.setVisible(choosing);
 		backToMenuButton.setVisible(choosing);
@@ -1256,7 +1256,7 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 		if (menu) {
 			// Menü: Der Hilfe-Button sitzt allein oben rechts.
 			controlsButton.setBounds(getWidth() - 70, 24, 52, 52);
-			int buttonWidth = Math.min(240, Math.max(180, (getWidth() - 100) / 2 - 14));
+			int buttonWidth = Math.clamp((getWidth() - 100) / 2 - 14, 180, 240);
 			int buttonHeight = 68;
 			int gap = 22;
 			int groupX = (getWidth() - 2 * buttonWidth - gap) / 2;
@@ -1273,8 +1273,8 @@ public class Spielfeld extends JPanel implements MouseListener, KeyListener, Mou
 			slotSelectionTitle.setBounds(0, (int) (height * 0.22), width, 64);
 			slotSelectionHelp.setBounds(0, (int) (height * 0.32), width, 42);
 			int gap = 22;
-			int cardWidth = Math.min(300, Math.max(155, (width - 100 - 2 * gap) / 3));
-			int cardHeight = Math.min(195, Math.max(145, (int) (height * 0.20)));
+			int cardWidth = Math.clamp((width - 100 - 2 * gap) / 3, 155, 300);
+			int cardHeight = Math.clamp((int) (height * 0.20), 145, 195);
 			int startX = (width - (3 * cardWidth + 2 * gap)) / 2;
 			int y = (int) (height * 0.42);
 			for (int i = 0; i < slotButtons.length; i++) {
